@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fargeklatt">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fff4e6">
+<title>Fargeklatt</title>
+<meta name="claude:search" content="Fargeklatt is a simple drawing and colouring app for children, made for iPad. Kids draw freely with brushes, rainbow and spray, fill colouring pages with a paint bucket, or follow step-by-step guides to draw a cat, fish, house and more. Bright, rounded, playful design with big buttons and a gallery of saved drawings.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- STARTSKJERM -->
+<section id="home" class="screen active">
+  <h1 class="logo" aria-label="Fargeklatt">
+    <span>F</span><span>a</span><span>r</span><span>g</span><span>e</span><span>k</span><span>l</span><span>a</span><span>t</span><span>t</span>
+  </h1>
+  <div class="home-grid">
+    <button class="card c1" data-go="free"><span class="emoji">✏️</span><span class="label">Tegn fritt</span></button>
+    <button class="card c2" data-go="color"><span class="emoji">🖍️</span><span class="label">Fargelegg</span></button>
+    <button class="card c3" data-go="trace"><span class="emoji">🐱</span><span class="label">Tegn steg for steg</span></button>
+    <button class="card c4" data-go="gallery"><span class="emoji">🖼️</span><span class="label">Mine tegninger</span></button>
+  </div>
+</section>
+
+<!-- VELG BILDE -->
+<section id="picker" class="screen">
+  <header class="bar">
+    <button class="round back" data-back aria-label="Tilbake">⬅</button>
+    <h2 id="picker-title">Velg et bilde</h2>
+    <span class="spacer"></span>
+  </header>
+  <div id="picker-grid" class="thumb-grid"></div>
+</section>
+
+<!-- GALLERI -->
+<section id="gallery" class="screen">
+  <header class="bar">
+    <button class="round back" data-back aria-label="Tilbake">⬅</button>
+    <h2>Mine tegninger</h2>
+    <span class="spacer"></span>
+  </header>
+  <div id="gallery-grid" class="thumb-grid"></div>
+  <p id="gallery-empty" class="empty hidden">Her kommer tegningene dine når du har tegnet noe. 🎨</p>
+</section>
+
+<!-- TEGNEFLATE -->
+<section id="draw" class="screen">
+  <header class="bar draw-bar">
+    <button class="round back" id="btn-home" aria-label="Ferdig">⬅</button>
+    <div id="lesson-box" class="lesson hidden">
+      <button class="round small" id="btn-prev" aria-label="Forrige steg">◀</button>
+      <div class="lesson-text"><span id="lesson-count"></span><span id="lesson-text"></span></div>
+      <button class="round small" id="btn-peek" aria-label="Se hvordan det blir">🖼️</button>
+      <button class="pill" id="btn-next">Neste ▶</button>
+    </div>
+    <span class="spacer"></span>
+    <button class="round" id="btn-guide" aria-label="Vis eller skjul hjelpestreker">👁️</button>
+    <button class="round" id="btn-undo" aria-label="Angre">↩️</button>
+    <button class="round" id="btn-redo" aria-label="Gjør om">↪️</button>
+    <button class="round" id="btn-clear" aria-label="Start på nytt">🗑️</button>
+    <button class="round" id="btn-share" aria-label="Lagre til Bilder">📤</button>
+  </header>
+
+  <div class="draw-main">
+    <nav class="tools" id="tools">
+      <button class="tool" data-tool="pencil" aria-label="Blyant"><span>✏️</span></button>
+      <button class="tool active" data-tool="brush" aria-label="Pensel"><span>🖌️</span></button>
+      <button class="tool" data-tool="rainbow" aria-label="Regnbue"><span>🌈</span></button>
+      <button class="tool" data-tool="spray" aria-label="Spray"><span>💨</span></button>
+      <button class="tool" data-tool="fill" aria-label="Fyll"><span>🪣</span></button>
+      <button class="tool" data-tool="eraser" aria-label="Viskelær"><span>🧽</span></button>
+      <div class="sizes" id="sizes">
+        <button class="size" data-size="0" aria-label="Liten"><i></i></button>
+        <button class="size active" data-size="1" aria-label="Middels"><i></i></button>
+        <button class="size" data-size="2" aria-label="Stor"><i></i></button>
+      </div>
+    </nav>
+
+    <div class="stage" id="stage">
+      <div class="paper" id="paper">
+        <canvas id="paint" width="1600" height="1200"></canvas>
+        <div id="lines" class="layer"></div>
+        <div id="guide" class="layer"></div>
+        <div id="preview" class="preview hidden"></div>
+      </div>
+    </div>
+
+    <nav class="palette" id="palette"></nav>
+  </div>
+</section>
+
+<!-- DIALOG -->
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <p id="modal-text"></p>
+    <div class="modal-buttons">
+      <button class="pill grey" id="modal-no">Nei</button>
+      <button class="pill" id="modal-yes">Ja</button>
+    </div>
+  </div>
+</div>
+
+<div id="celebrate" class="celebrate hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="pages.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
