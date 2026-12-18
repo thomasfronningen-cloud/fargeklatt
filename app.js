@@ -73,6 +73,68 @@
   }
 
   // ---------- SVG for bildene ----------
+  // ---------- Blekkstrek: tykk på midten, tynn i endene ----------
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  let probe = null;
+  const inkCache = new Map();
+  function inkOutline(d, width) {
+    const key = width + '|' + d;
+    if (inkCache.has(key)) return inkCache.get(key);
+    if (!probe) {
+      const s = document.createElementNS(SVGNS, 'svg');
+      s.setAttribute('width', '0'); s.setAttribute('height', '0');
+      s.style.position = 'absolute'; s.style.visibility = 'hidden';
+      probe = document.createElementNS(SVGNS, 'path');
+      s.appendChild(probe);
+      document.body.appendChild(s);
+    }
+    const subs = d.trim().split(/(?=M)/);
+    let out = '';
+    const f = (n) => Math.round(n * 10) / 10;
+    subs.forEach((sd, si) => {
+      probe.setAttribute('d', sd);
+      const len = probe.getTotalLength();
+      if (!(len > 1)) return;
+      const closed = /z\s*$/i.test(sd);
+      const n = Math.max(6, Math.ceil(len / 3));
+      const pts = [];
+      for (let i = 0; i <= n; i++) {
+        const q = probe.getPointAtLength((len * i) / n);
+        pts.push([q.x, q.y]);
+      }
+      if (closed) pts.pop();
+      const m = pts.length;
+      const phase = (si * 1.7 + len) % 6.28;
+      const left = [], right = [];
+      for (let i = 0; i < m; i++) {
+        const a = pts[closed ? (i - 1 + m) % m : Math.max(0, i - 1)];
+        const b = pts[closed ? (i + 1) % m : Math.min(m - 1, i + 1)];
+        let tx = b[0] - a[0], ty = b[1] - a[1];
+        const tl = Math.hypot(tx, ty) || 1;
+        tx /= tl; ty /= tl;
+        const t = i / (m - 1 || 1);
+        let w;
+        if (closed) w = width * (0.82 + 0.18 * Math.sin(t * Math.PI * 4 + phase));
+        else {
+          const end = Math.min(1, t / 0.22, (1 - t) / 0.22);
+          w = width * (0.18 + 0.82 * Math.pow(Math.max(0, end), 0.6)) * (0.92 + 0.08 * Math.sin(t * 9 + phase));
+        }
+        const h = w / 2;
+        left.push([pts[i][0] - ty * h, pts[i][1] + tx * h]);
+        right.push([pts[i][0] + ty * h, pts[i][1] - tx * h]);
+      }
+      if (closed) {
+        out += 'M' + left.map((q) => f(q[0]) + ',' + f(q[1])).join(' L') + ' Z ';
+        out += 'M' + right.reverse().map((q) => f(q[0]) + ',' + f(q[1])).join(' L') + ' Z ';
+      } else {
+        out += 'M' + left.map((q) => f(q[0]) + ',' + f(q[1])).join(' L') + ' L' +
+          right.reverse().map((q) => f(q[0]) + ',' + f(q[1])).join(' L') + ' Z ';
+      }
+    });
+    inkCache.set(key, out);
+    return out;
+  }
+
   function pathEl(p, cls, width) {
     const d = typeof p === 'string' ? p : p.d;
     const isFill = typeof p === 'object' && p.fill;
@@ -81,6 +143,12 @@
     const mul = (typeof p === 'object' && p.k ? p.k : 1) * (typeof p === 'object' && p.w ? p.w : 1);
     const w = Math.round(width * mul * 100) / 100;
     if (typeof p === 'object' && p.light) cls += ' light';
+    if (typeof p === 'object' && p.fill === 'white') return `<path d="${d}" class="${cls} hl" fill="#fff" stroke="none"${t}/>`;
+    if (typeof p === 'object' && p.ink && !isFill && !p.light) {
+      const od = inkOutline(d, Math.max(1, w * 1.25));
+      const anim = cls.includes('new') ? ` data-center="${d}"` : '';
+      return `<path d="${od}" class="${cls} ink" fill="currentColor" stroke="none"${t}${anim}/>`;
+    }
     if (isFill) return `<path d="${d}" class="${cls} fill" fill="currentColor" stroke="none"${t}/>`;
     return `<path d="${d}" class="${cls}" fill="none" stroke-width="${w}"${t}/>`;
   }
@@ -593,14 +661,34 @@
   function animateStep() {
     const svg = $('#watch-art svg');
     const pen = svg.querySelector('.pen');
-    const items = Array.from(svg.querySelectorAll('.new')).map((el) => {
-      const isFill = el.classList.contains('fill');
+    let defs = svg.querySelector('defs');
+    if (!defs) { defs = document.createElementNS(SVGNS, 'defs'); svg.prepend(defs); }
+    const items = Array.from(svg.querySelectorAll('.new')).map((ref, idx) => {
+      const isFill = ref.classList.contains('fill') || ref.classList.contains('hl');
+      let el = ref;
+      if (ref.classList.contains('ink')) {
+        // Blekkstreker avdekkes gradvis med en maske langs midtlinja
+        const mask = document.createElementNS(SVGNS, 'mask');
+        mask.setAttribute('id', 'mk' + idx);
+        mask.setAttribute('maskUnits', 'userSpaceOnUse');
+        mask.setAttribute('x', '-2000'); mask.setAttribute('y', '-2000');
+        mask.setAttribute('width', '5000'); mask.setAttribute('height', '5000');
+        el = document.createElementNS(SVGNS, 'path');
+        el.setAttribute('d', ref.getAttribute('data-center'));
+        el.setAttribute('fill', 'none');
+        el.setAttribute('stroke', '#fff');
+        el.setAttribute('stroke-width', '30');
+        el.setAttribute('stroke-linecap', 'round');
+        mask.appendChild(el);
+        defs.appendChild(mask);
+        ref.setAttribute('mask', `url(#mk${idx})`);
+      }
       const len = isFill ? 0 : el.getTotalLength();
-      if (isFill) el.style.opacity = 0;
-      else { el.style.strokeDasharray = `${len} ${len + 10}`; el.style.strokeDashoffset = len; }
-      return { el, isFill, len, dur: isFill ? 300 : Math.max(500, (len / SPEED) * 1000) };
+      if (isFill) ref.style.opacity = 0;
+      else { el.style.strokeDasharray = `${len} ${len + 40}`; el.style.strokeDashoffset = len; }
+      return { el, ref, isFill, len, dur: isFill ? 250 : Math.max(350, (len / SPEED) * 1000) };
     });
-    const PAUSE = 250;
+    const PAUSE = items.length > 10 ? 80 : 250;
     let start = null;
     const total = items.reduce((s, it) => s + it.dur + PAUSE, 0);
     const frame = (t) => {
@@ -608,12 +696,12 @@
       let el = t - start;
       for (const it of items) {
         const k = clamp(el / it.dur, 0, 1);
-        if (it.isFill) it.el.style.opacity = k;
+        if (it.isFill) it.ref.style.opacity = k;
         else {
           it.el.style.strokeDashoffset = it.len * (1 - k);
           if (k > 0 && k < 1) {
             let pt = it.el.getPointAtLength(it.len * k);
-            const tl = it.el.transform && it.el.transform.baseVal.consolidate();
+            const tl = it.ref.transform && it.ref.transform.baseVal.consolidate();
             if (tl) pt = new DOMPoint(pt.x, pt.y).matrixTransform(tl.matrix);
             pen.setAttribute('cx', pt.x); pen.setAttribute('cy', pt.y);
           }

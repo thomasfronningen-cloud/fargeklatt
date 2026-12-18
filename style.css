@@ -297,3 +297,9 @@ button:active { transform: translateY(2px) scale(0.97); }
   .cu-preview { aspect-ratio: 4 / 3; }
 }
 @media (max-width: 900px) { #picker .bar h2 { font-size: 22px; } }
+
+/* Blekkstreker er fylte former */
+.watch-paper .old.ink { fill: #1f1a24; }
+.watch-paper .new.ink { fill: #2463eb; }
+#guide .done.ink { fill: #c9c2d4; stroke: none; }
+#guide .now.ink { fill: #3b9bff; stroke: none; animation: none; }
