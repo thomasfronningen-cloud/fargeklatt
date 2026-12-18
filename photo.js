@@ -346,7 +346,7 @@
       c.segs.push(s); c.len += s.len; c.wsum += s.wsum; c.out += s.out;
     });
     const chains = [...chainMap.values()].map((c) => ({
-      ...c, w: (c.wsum / c.len) * 2, outer: c.out / c.len > 0.5 && c.len > 25,
+      ...c, w: (c.wsum / c.len) * 2, outer: c.out / c.len > 0.35 && c.len > 25,
     }));
     const keep = chains;
     const labels = new Uint8Array(W * H);
@@ -359,12 +359,15 @@
     const hasOuter = keep.some((s) => s.outer);
     const first = hasOuter ? 2 : 1;
     keep.filter((s) => s.outer).forEach((c) => paint(c, 1));
+    // Biter av omrisset som hører til en annen strek, kommer også med i steg 1
+    const outerBit = (s) => s.len > 6 && s.out / s.len > 0.6;
     let acc = 0;
     for (const s of inner) {
       let k = 0;
       while (k < split.length && acc / total >= split[k]) k++;
       acc += s.len;
       paint(s, first + k);
+      if (hasOuter) for (const b of s.segs) if (outerBit(b)) for (const i of b.px) labels[i] = 1;
     }
     // Kryssene får samme steg som den tidligste streken de rører
     for (let pass = 0; pass < 3; pass++) for (let i = 0; i < junction.length; i++) {
