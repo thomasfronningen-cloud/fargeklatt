@@ -20,7 +20,7 @@ Tegningene lagres på iPaden, inne i hjemskjerm-appen. Ikke slett appen fra hjem
 - **Tegn steg for steg**: blå hjelpestreker viser hva som skal tegnes i hvert steg.
 - **Tegn på papir**: se en animasjon av hvert steg på iPaden og tegn det selv på papir. Med tips i hvert steg og rutenett (▦) som hjelp til proporsjoner.
 - **Lag fra et bilde**: ta eller velg et foto, så blir det en tegneguide i steg (store former først, detaljer til slutt). Velg Enkel, Middels eller Detaljert. Bildet kan brukes i alle modusene.
-- **8 motiver i tre nivåer**: katt, fisk, hus, blomst, sommerfugl, ugle, rakett og enhjørning, hver for 3–5 år, 6–9 år og 10–16 år. Alderen velges øverst i bildevelgeren.
+- **8 motiver i tre nivåer**: katt, fisk, hus, blomst, sommerfugl, ugle, rakett og enhjørning, hver for 3–5 år, 6–9 år, 10–16 år og Proff. Proff-tegningene (i `pages-pro.js`) starter med lette hjelpelinjer som viskes ut til slutt, og har skravering for skygge. Alderen velges øverst i bildevelgeren.
 - **Tilpass bildet** før start: speilvend, størrelse, bakgrunn (hage, natt, sjø, snø) og pynt (krone, hatt, sløyfe, blomst).
 - **Mine tegninger**: lagres automatisk og kan åpnes igjen.
 

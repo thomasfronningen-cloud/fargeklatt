@@ -476,6 +476,7 @@
     ] },
   };
 
+  window.FK_H = { circle, ellipse, rect, dot, petals, sunRays, star };
   window.FK_PAGES = ALL;
   window.FK_THEMES = THEMES;
   window.FK_PYNT = PYNT;

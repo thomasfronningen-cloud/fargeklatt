@@ -78,7 +78,9 @@
     const isFill = typeof p === 'object' && p.fill;
     const t = typeof p === 'object' && p.t ? ` transform="${p.t}"` : '';
     // k holder strektykkelsen lik når bildet eller pynten skaleres
-    const w = typeof p === 'object' && p.k ? Math.round(width * p.k * 100) / 100 : width;
+    const mul = (typeof p === 'object' && p.k ? p.k : 1) * (typeof p === 'object' && p.w ? p.w : 1);
+    const w = Math.round(width * mul * 100) / 100;
+    if (typeof p === 'object' && p.light) cls += ' light';
     if (isFill) return `<path d="${d}" class="${cls} fill" fill="currentColor" stroke="none"${t}/>`;
     return `<path d="${d}" class="${cls}" fill="none" stroke-width="${w}"${t}/>`;
   }
@@ -86,17 +88,23 @@
   function pageSvg(page, { upTo = Infinity, color = '#1f1a24', width = 6 } = {}) {
     let body = '';
     page.steps.forEach((st, i) => {
-      if (i <= upTo) st.paths.forEach((p) => (body += pathEl(p, '', width)));
+      if (i <= upTo) st.paths.forEach((p) => { if (!p.light) body += pathEl(p, '', width); });
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB_W} ${VB_H}" style="color:${color}" stroke="${color}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
   }
 
+  // Hjelpelinjer vises bare til steget der de skal viskes ut
+  const eraseIndex = (page) => {
+    const i = page.steps.findIndex((st) => st.erase);
+    return i < 0 ? Infinity : i;
+  };
   function guideSvg(page, step) {
     let body = '';
+    const showLight = step < eraseIndex(page);
     page.steps.forEach((st, i) => {
       if (i > step) return;
       const cls = i === step ? 'now' : 'done';
-      st.paths.forEach((p) => (body += pathEl(p, cls, i === step ? 9 : 7)));
+      st.paths.forEach((p) => { if (!p.light || showLight) body += pathEl(p, cls, i === step ? 9 : 7); });
     });
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB_W} ${VB_H}" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
   }
@@ -249,7 +257,7 @@
   $$('[data-back]').forEach((b) => b.addEventListener('click', () => show('home')));
 
   let pickerMode = 'color';
-  const LEVELS = [[1, '3–5 år'], [2, '6–9 år'], [3, '10–16 år']];
+  const LEVELS = [[1, '3–5 år'], [2, '6–9 år'], [3, '10–16 år'], [4, 'Proff ⭐']];
   let pickLevel = 2;
   try { pickLevel = +localStorage.getItem('fk-level') || 2; } catch (e) { /* */ }
 
@@ -535,10 +543,11 @@
     }
 
     let body = '';
+    const showLight = WATCH.step < eraseIndex(page);
     page.steps.forEach((st, i) => {
       if (i > WATCH.step) return;
       const cls = i === WATCH.step ? 'new' : 'old';
-      st.paths.forEach((p) => (body += pathEl(p, cls, i === WATCH.step ? 8 : 6)));
+      st.paths.forEach((p) => { if (!p.light || showLight) body += pathEl(p, cls, i === WATCH.step ? 8 : 6); });
     });
     art.innerHTML =
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB_W} ${VB_H}" stroke-linecap="round" stroke-linejoin="round">${body}<circle class="pen" r="11" cx="-50" cy="-50"/></svg>`;
