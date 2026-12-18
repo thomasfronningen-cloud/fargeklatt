@@ -115,32 +115,74 @@
   }
 
   // ---------- Lagring (IndexedDB) ----------
-  const DB = {
-    db: null,
-    open() {
-      if (this.db) return Promise.resolve(this.db);
+  let dbPromise = null;
+  function openDb() {
+    if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open('fargeklatt', 2);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('drawings')) db.createObjectStore('drawings', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => { dbPromise = null; reject(req.error); };
+    });
+    return dbPromise;
+  }
+  function makeStore(name) {
+    const tx = async (mode, fn) => {
+      const db = await openDb();
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open('fargeklatt', 1);
-        req.onupgradeneeded = () => req.result.createObjectStore('drawings', { keyPath: 'id' });
-        req.onsuccess = () => { this.db = req.result; resolve(this.db); };
-        req.onerror = () => reject(req.error);
-      });
-    },
-    async tx(mode, fn) {
-      const db = await this.open();
-      return new Promise((resolve, reject) => {
-        const t = db.transaction('drawings', mode);
-        const store = t.objectStore('drawings');
-        const out = fn(store);
+        const t = db.transaction(name, mode);
+        const out = fn(t.objectStore(name));
         t.oncomplete = () => resolve(out && out.result !== undefined ? out.result : out);
         t.onerror = () => reject(t.error);
       });
-    },
-    put(rec) { return this.tx('readwrite', (s) => s.put(rec)); },
-    get(id) { return this.tx('readonly', (s) => s.get(id)); },
-    del(id) { return this.tx('readwrite', (s) => s.delete(id)); },
-    all() { return this.tx('readonly', (s) => s.getAll()); },
-  };
+    };
+    return {
+      put: (rec) => tx('readwrite', (s) => s.put(rec)),
+      get: (id) => tx('readonly', (s) => s.get(id)),
+      del: (id) => tx('readwrite', (s) => s.delete(id)),
+      all: () => tx('readonly', (s) => s.getAll()),
+    };
+  }
+  const DB = makeStore('drawings');
+  const PHOTOS = makeStore('photos');
+
+  // Egne bilder (fra foto) lastes inn ved oppstart
+  let CUSTOM = [];
+  function photoPage(rec) {
+    const labels = new Uint8Array(rec.labels);
+    const steps = [];
+    for (let i = 0; i < rec.nsteps; i++) {
+      const last = i === rec.nsteps - 1;
+      steps.push({ text: last && i > 0 ? window.FK_PHOTO.STEP_TEXT[3] : window.FK_PHOTO.STEP_TEXT[i] });
+    }
+    return { id: rec.id, name: rec.name, photo: true, labels, steps, thumb: rec.thumb, created: rec.created };
+  }
+  async function loadCustom() {
+    try {
+      const recs = await PHOTOS.all();
+      recs.sort((a, b) => b.created - a.created);
+      CUSTOM = recs.map(photoPage);
+    } catch (e) { console.warn(e); CUSTOM = []; }
+  }
+  const customReady = loadCustom();
+  const findPage = (id) => PAGES.find((p) => p.id === id) || CUSTOM.find((p) => p.id === id) || null;
+
+  // Strekbilder for egne bilder
+  const INK = '#1f1a24', GREY = '#c9c2d4', BLUE = '#2463eb';
+  function photoLines(page, upTo, scale, thick) {
+    return window.FK_PHOTO.render(page.labels, (s) => (s <= upTo ? INK : null), thick, scale);
+  }
+  function photoGuide(page, step, scale) {
+    return window.FK_PHOTO.render(page.labels, (s) => (s < step + 1 ? GREY : s === step + 1 ? BLUE : null), 2, scale);
+  }
+  function pageThumbHtml(p) {
+    if (p.photo) return `<img src="${URL.createObjectURL(p.thumb)}" alt="">`;
+    return pageSvg(p, { width: 7 });
+  }
+
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
   // ---------- Skjermer ----------
@@ -161,20 +203,336 @@
   );
   $$('[data-back]').forEach((b) => b.addEventListener('click', () => show('home')));
 
-  function openPicker(mode) {
-    $('#picker-title').textContent = mode === 'color' ? 'Velg en tegning å fargelegge' : 'Hva vil du lære å tegne?';
+  let pickerMode = 'color';
+  async function openPicker(mode) {
+    pickerMode = mode;
+    await customReady;
+    const titles = {
+      color: 'Velg en tegning å fargelegge',
+      trace: 'Hva vil du lære å tegne?',
+      paper: 'Hva vil du tegne på papiret?',
+    };
+    $('#picker-title').textContent = titles[mode];
     const grid = $('#picker-grid');
     grid.innerHTML = '';
-    PAGES.forEach((p) => {
-      const b = document.createElement('button');
+    const groups = [
+      ['Lett', PAGES.filter((p) => (p.level || 1) === 1)],
+      ['Litt vanskeligere ⭐', PAGES.filter((p) => (p.level || 1) > 1)],
+    ];
+    const head = (t) => {
+      const h = document.createElement('h3');
+      h.className = 'section-title';
+      h.textContent = t;
+      grid.appendChild(h);
+    };
+    const open = (p) => (mode === 'paper' ? openWatch(p.id) : openDrawing({ mode, pageId: p.id }));
+
+    // Egne bilder fra foto
+    head('Mine bilder 📷');
+    const add = document.createElement('button');
+    add.className = 'thumb add';
+    add.innerHTML = '<div class="img add-img">＋📷</div><div class="name">Lag fra et bilde</div>';
+    add.addEventListener('click', () => openPhotoSetup());
+    grid.appendChild(add);
+    CUSTOM.forEach((p) => {
+      const b = document.createElement('div');
       b.className = 'thumb';
-      b.innerHTML = `<div class="img">${pageSvg(p, { width: 7 })}</div><div class="name">${p.name}</div>` +
-        (mode === 'trace' ? `<span class="badge">${p.steps.length} steg</span>` : '');
-      b.addEventListener('click', () => openDrawing({ mode, pageId: p.id }));
+      b.setAttribute('role', 'button');
+      b.innerHTML = `<div class="img">${pageThumbHtml(p)}</div><div class="name"></div><button class="del" aria-label="Slett">🗑️</button>` +
+        (mode !== 'color' ? `<span class="badge">${p.steps.length} steg</span>` : '');
+      b.querySelector('.name').textContent = p.name;
+      b.addEventListener('click', (e) => { if (!e.target.closest('.del')) open(p); });
+      b.querySelector('.del').addEventListener('click', async () => {
+        if (await ask('Vil du slette dette bildet?')) {
+          await PHOTOS.del(p.id);
+          await loadCustom();
+          openPicker(mode);
+        }
+      });
       grid.appendChild(b);
     });
+
+    groups.forEach(([title, pages]) => {
+      if (!pages.length) return;
+      const h = document.createElement('h3');
+      h.className = 'section-title';
+      h.textContent = title;
+      grid.appendChild(h);
+      pages.forEach((p) => {
+        const b = document.createElement('button');
+        b.className = 'thumb';
+        b.innerHTML = `<div class="img">${pageSvg(p, { width: 7 })}</div><div class="name">${p.name}</div>` +
+          (mode !== 'color' ? `<span class="badge">${p.steps.length} steg</span>` : '');
+        b.addEventListener('click', () => open(p));
+        grid.appendChild(b);
+      });
+    });
+    grid.scrollTop = 0;
     show('picker');
   }
+
+  // ---------- Lag tegning fra et bilde ----------
+  const PH = { img: null, detail: 'middels', result: null, busy: false };
+
+  function openPhotoSetup() {
+    PH.img = null; PH.result = null;
+    $('#photo-start').classList.remove('hidden');
+    $('#photo-work').classList.add('hidden');
+    $('#photo-name').value = 'Mitt bilde';
+    show('photo');
+  }
+  $('#photo-back').addEventListener('click', () => openPicker(pickerMode));
+
+  $$('.photo-input').forEach((inp) => inp.addEventListener('change', async () => {
+    const file = inp.files && inp.files[0];
+    inp.value = '';
+    if (!file) return;
+    try {
+      PH.img = await blobToImage(file);
+      PH.url && URL.revokeObjectURL(PH.url);
+      PH.url = URL.createObjectURL(file);
+    } catch (e) {
+      toast('Klarte ikke å åpne bildet');
+      return;
+    }
+    $('#pv-orig').innerHTML = '';
+    const o = document.createElement('img');
+    o.src = PH.url;
+    $('#pv-orig').appendChild(o);
+    $('#photo-start').classList.add('hidden');
+    $('#photo-work').classList.remove('hidden');
+    runPhoto();
+  }));
+
+  $('#detail-seg').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    PH.detail = b.dataset.detail;
+    $$('#detail-seg button').forEach((x) => x.classList.toggle('active', x === b));
+    runPhoto();
+  });
+
+  function runPhoto() {
+    if (!PH.img) return;
+    $('#pv-caption').textContent = 'Lager tegneguide ...';
+    $('#photo-save').disabled = true;
+    setTimeout(() => {
+      PH.result = window.FK_PHOTO.process(PH.img, PH.detail);
+      const c = window.FK_PHOTO.render(PH.result.labels, () => INK, 1, 1);
+      const wrap = document.createElement('canvas');
+      wrap.width = c.width; wrap.height = c.height;
+      const wx = wrap.getContext('2d');
+      wx.fillStyle = '#fff'; wx.fillRect(0, 0, wrap.width, wrap.height);
+      wx.drawImage(c, 0, 0);
+      PH.thumbCanvas = wrap;
+      $('#pv-lines').innerHTML = '';
+      $('#pv-lines').appendChild(wrap);
+      const n = PH.result.nsteps;
+      $('#pv-caption').textContent = n ? `Tegneguiden: ${n} steg` : 'Fant ingen tydelige linjer. Prøv et annet bilde.';
+      $('#photo-save').disabled = !n;
+    }, 30);
+  }
+
+  $('#photo-save').addEventListener('click', async () => {
+    if (!PH.result || !PH.result.nsteps) return;
+    const thumbC = document.createElement('canvas');
+    thumbC.width = 400; thumbC.height = 300;
+    thumbC.getContext('2d').drawImage(PH.thumbCanvas, 0, 0, 400, 300);
+    const rec = {
+      id: 'p' + Date.now(),
+      name: ($('#photo-name').value || 'Mitt bilde').trim().slice(0, 24),
+      labels: PH.result.labels.buffer.slice(0),
+      nsteps: PH.result.nsteps,
+      detail: PH.detail,
+      thumb: await canvasToBlob(thumbC, 'image/jpeg', 0.85),
+      created: Date.now(),
+    };
+    try {
+      await PHOTOS.put(rec);
+    } catch (e) {
+      toast('Klarte ikke å lagre bildet');
+      return;
+    }
+    await loadCustom();
+    toast('Bildet er lagret! 🎉');
+    if (pickerMode === 'paper') openWatch(rec.id);
+    else openDrawing({ mode: pickerMode, pageId: rec.id });
+  });
+
+  // ---------- Tegn på papir: animert steg for steg ----------
+  const WATCH = { page: null, step: 0, raf: 0, wake: null };
+  const SPEED = 280; // tegnehastighet, i bildepunkter per sekund
+
+  function layoutWatch() {
+    const st = $('#watch-stage');
+    const sw = st.clientWidth, sh = st.clientHeight - 16;
+    if (!sw || sh <= 0) return;
+    let w = sw, h = (sw * 3) / 4;
+    if (h > sh) { h = sh; w = (sh * 4) / 3; }
+    $('#watch-paper').style.width = Math.floor(w) + 'px';
+    $('#watch-paper').style.height = Math.floor(h) + 'px';
+  }
+  window.addEventListener('resize', layoutWatch);
+
+  async function keepAwake(on) {
+    try {
+      if (on && 'wakeLock' in navigator && !WATCH.wake) {
+        WATCH.wake = await navigator.wakeLock.request('screen');
+        WATCH.wake.addEventListener('release', () => (WATCH.wake = null));
+      } else if (!on && WATCH.wake) {
+        await WATCH.wake.release();
+        WATCH.wake = null;
+      }
+    } catch (e) { /* ikke støttet */ }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && current === 'watch') keepAwake(true);
+  });
+
+  function openWatch(pageId) {
+    WATCH.page = findPage(pageId);
+    WATCH.step = 0;
+    $('#watch-title').textContent = WATCH.page.name;
+    show('watch');
+    requestAnimationFrame(() => { layoutWatch(); renderWatch(); });
+    keepAwake(true);
+  }
+
+  const TIPS = [
+    'Tegn lett med blyanten, så kan du viske ut etterpå.',
+    'Se godt på formen før du begynner å tegne.',
+    'Det er lov å gjøre feil! Visk ut og prøv igjen.',
+    'Store former først, små detaljer til slutt.',
+    'Sammenlign størrelser: hva er stort og hva er lite?',
+    'Hold blyanten løst og tegn rolig.',
+    'Se på tegningen din fra litt avstand. Ser den riktig ut?',
+    'Bruk rutenettet: tegn et lett rutenett på papiret også.',
+  ];
+
+  function renderWatch() {
+    cancelAnimationFrame(WATCH.raf);
+    const page = WATCH.page, n = page.steps.length;
+    const finished = WATCH.step >= n;
+    $('#watch-count').textContent = finished ? 'Ferdig!' : `Steg ${WATCH.step + 1} av ${n}`;
+    $('#watch-text').textContent = finished ? 'Så flink du er! Nå kan du fargelegge tegningen din. 🎨' : page.steps[WATCH.step].text;
+    $('#watch-tip').textContent = finished ? '' : '💡 ' + TIPS[(WATCH.step + page.name.length) % TIPS.length];
+    $('#w-prev').disabled = WATCH.step === 0;
+    $('#w-next').textContent = finished ? 'Ferdig ✓' : WATCH.step === n - 1 ? 'Ferdig! ⭐' : 'Neste ▶';
+    $('#w-replay').classList.toggle('hidden', finished);
+    const art = $('#watch-art');
+
+    if (page.photo) {
+      // Eget bilde: tidligere steg i svart, nytt steg tegnes fram piksel for piksel
+      const c = photoLines(page, finished ? 99 : WATCH.step, 1, 1);
+      art.innerHTML = '';
+      art.appendChild(c);
+      if (!finished) animatePhotoStep(c);
+      return;
+    }
+
+    let body = '';
+    page.steps.forEach((st, i) => {
+      if (i > WATCH.step) return;
+      const cls = i === WATCH.step ? 'new' : 'old';
+      st.paths.forEach((p) => (body += pathEl(p, cls, i === WATCH.step ? 8 : 6)));
+    });
+    art.innerHTML =
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB_W} ${VB_H}" stroke-linecap="round" stroke-linejoin="round">${body}<circle class="pen" r="11" cx="-50" cy="-50"/></svg>`;
+    if (!finished) animateStep();
+  }
+
+  function animatePhotoStep(c) {
+    const P = window.FK_PHOTO;
+    const step = WATCH.step + 1;
+    const order = P.drawOrder(WATCH.page.labels, step);
+    const x = c.getContext('2d');
+    const base = x.getImageData(0, 0, P.W, P.H);
+    const d = base.data;
+    const total = order.length;
+    const duration = Math.min(9000, Math.max(2500, total * 2.2));
+    const [r, g, b] = hexToRgb(BLUE);
+    let done = 0, start = null;
+    const frame = (t) => {
+      if (start === null) start = t;
+      const target = Math.min(total, Math.floor(((t - start) / duration) * total));
+      for (; done < target; done++) {
+        const i = order[done], x0 = i % P.W, y0 = (i / P.W) | 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const xx = x0 + dx, yy = y0 + dy;
+          if (xx < 0 || yy < 0 || xx >= P.W || yy >= P.H) continue;
+          const j = (yy * P.W + xx) * 4;
+          d[j] = r; d[j + 1] = g; d[j + 2] = b; d[j + 3] = 255;
+        }
+      }
+      x.putImageData(base, 0, 0);
+      if (done < total) {
+        const i = order[Math.max(0, done - 1)];
+        x.beginPath();
+        x.arc(i % P.W, (i / P.W) | 0, 9, 0, Math.PI * 2);
+        x.fillStyle = '#ff6b8b'; x.strokeStyle = '#fff'; x.lineWidth = 3;
+        x.fill(); x.stroke();
+        WATCH.raf = requestAnimationFrame(frame);
+      }
+    };
+    WATCH.raf = requestAnimationFrame(frame);
+  }
+
+  function animateStep() {
+    const svg = $('#watch-art svg');
+    const pen = svg.querySelector('.pen');
+    const items = Array.from(svg.querySelectorAll('.new')).map((el) => {
+      const isFill = el.classList.contains('fill');
+      const len = isFill ? 0 : el.getTotalLength();
+      if (isFill) el.style.opacity = 0;
+      else { el.style.strokeDasharray = `${len} ${len + 10}`; el.style.strokeDashoffset = len; }
+      return { el, isFill, len, dur: isFill ? 300 : Math.max(500, (len / SPEED) * 1000) };
+    });
+    const PAUSE = 250;
+    let start = null;
+    const total = items.reduce((s, it) => s + it.dur + PAUSE, 0);
+    const frame = (t) => {
+      if (start === null) start = t;
+      let el = t - start;
+      for (const it of items) {
+        const k = clamp(el / it.dur, 0, 1);
+        if (it.isFill) it.el.style.opacity = k;
+        else {
+          it.el.style.strokeDashoffset = it.len * (1 - k);
+          if (k > 0 && k < 1) {
+            const pt = it.el.getPointAtLength(it.len * k);
+            pen.setAttribute('cx', pt.x); pen.setAttribute('cy', pt.y);
+          }
+        }
+        el -= it.dur + PAUSE;
+      }
+      if (t - start < total) WATCH.raf = requestAnimationFrame(frame);
+      else pen.setAttribute('cx', -50);
+    };
+    WATCH.raf = requestAnimationFrame(frame);
+  }
+
+  $('#w-next').addEventListener('click', () => {
+    const n = WATCH.page.steps.length;
+    if (WATCH.step >= n) { leaveWatch(); return; }
+    WATCH.step++;
+    if (WATCH.step === n) celebrate('Så flink du er! 🎉');
+    renderWatch();
+  });
+  $('#w-prev').addEventListener('click', () => {
+    if (WATCH.step > 0) { WATCH.step--; renderWatch(); }
+  });
+  $('#w-replay').addEventListener('click', renderWatch);
+  $('#w-grid').addEventListener('click', () => {
+    const g = $('#watch-grid');
+    g.classList.toggle('hidden');
+    $('#w-grid').classList.toggle('on', !g.classList.contains('hidden'));
+  });
+  function leaveWatch() {
+    cancelAnimationFrame(WATCH.raf);
+    keepAwake(false);
+    show('home');
+  }
+  $('#w-home').addEventListener('click', leaveWatch);
 
   async function openGallery() {
     const grid = $('#gallery-grid');
@@ -188,7 +546,7 @@
       b.className = 'thumb';
       b.setAttribute('role', 'button');
       const url = URL.createObjectURL(rec.thumb);
-      const page = PAGES.find((p) => p.id === rec.pageId);
+      const page = findPage(rec.pageId);
       const name = rec.mode === 'free' ? 'Min tegning' : page ? page.name : 'Tegning';
       const date = new Date(rec.updated).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' });
       b.innerHTML = `<div class="img"><img src="${url}" alt=""></div><div class="name">${name} <small style="opacity:.6">${date}</small></div><button class="del" aria-label="Slett">🗑️</button>`;
@@ -287,7 +645,7 @@
       opts = { mode: rec.mode, pageId: rec.pageId };
     }
     S.mode = opts.mode;
-    S.page = PAGES.find((p) => p.id === opts.pageId) || null;
+    S.page = findPage(opts.pageId);
     S.id = rec ? rec.id : 'd' + Date.now();
     S.step = rec && rec.step != null ? rec.step : 0;
     S.undo = []; S.redo = []; S.dirty = false; S.guideOn = true;
@@ -303,7 +661,14 @@
     // Linjer (fargelegging)
     $('#lines').innerHTML = '';
     S.linesCanvas = null; S.barrier = null;
-    if (S.mode === 'color' && S.page) {
+    if (S.mode === 'color' && S.page && S.page.photo) {
+      // Fargeleggingsark: bare de store formene og hovedlinjene
+      S.linesCanvas = photoLines(S.page, 2, 2, 1);
+      const shown = photoLines(S.page, 2, 2, 1);
+      $('#lines').appendChild(shown);
+      buildBarrierFromLines();
+      if (!rec) setTool('fill');
+    } else if (S.mode === 'color' && S.page) {
       const svg = pageSvg(S.page);
       $('#lines').innerHTML = svg;
       S.linesCanvas = await svgToCanvas(svg);
@@ -319,7 +684,9 @@
     $('#btn-guide').classList.toggle('hidden', !lesson);
     $('#preview').classList.add('hidden');
     if (lesson) {
-      $('#preview').innerHTML = pageSvg(S.page, { width: 8 });
+      $('#preview').innerHTML = '';
+      if (S.page.photo) $('#preview').appendChild(photoLines(S.page, 99, 1, 1));
+      else $('#preview').innerHTML = pageSvg(S.page, { width: 8 });
       renderLesson();
     } else {
       $('#guide').innerHTML = '';
@@ -353,7 +720,11 @@
     $('#lesson-text').textContent = finished ? 'Nå kan du fargelegge tegningen din 🎨' : S.page.steps[step].text;
     $('#btn-next').textContent = finished ? 'Ferdig ✓' : step === n - 1 ? 'Ferdig! ⭐' : 'Neste ▶';
     $('#btn-prev').disabled = S.step === 0;
-    $('#guide').innerHTML = finished || !S.guideOn ? '' : guideSvg(S.page, step);
+    $('#guide').innerHTML = '';
+    if (!finished && S.guideOn) {
+      if (S.page.photo) $('#guide').appendChild(photoGuide(S.page, step, 2));
+      else $('#guide').innerHTML = guideSvg(S.page, step);
+    }
     $('#guide').style.opacity = 0.85;
     $('#btn-guide').classList.toggle('on', S.guideOn && !finished);
     $('#btn-peek').classList.toggle('hidden', finished);
@@ -701,5 +1072,5 @@
   }
 
   // Til testing
-  window.FK = { S, openDrawing, floodFill, save, DB };
+  window.FK = { S, openDrawing, floodFill, save, DB, openWatch, WATCH, PH, openPicker };
 })();

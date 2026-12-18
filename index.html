@@ -26,7 +26,8 @@
     <button class="card c1" data-go="free"><span class="emoji">✏️</span><span class="label">Tegn fritt</span></button>
     <button class="card c2" data-go="color"><span class="emoji">🖍️</span><span class="label">Fargelegg</span></button>
     <button class="card c3" data-go="trace"><span class="emoji">🐱</span><span class="label">Tegn steg for steg</span></button>
-    <button class="card c4" data-go="gallery"><span class="emoji">🖼️</span><span class="label">Mine tegninger</span></button>
+    <button class="card c4" data-go="paper"><span class="emoji">📝</span><span class="label">Tegn på papir</span></button>
+    <button class="card wide c5" data-go="gallery"><span class="emoji">🖼️</span><span class="label">Mine tegninger</span></button>
   </div>
 </section>
 
@@ -97,6 +98,57 @@
   </div>
 </section>
 
+<!-- TEGN PÅ PAPIR -->
+<section id="watch" class="screen">
+  <header class="bar">
+    <button class="round back" id="w-home" aria-label="Tilbake">⬅</button>
+    <h2 id="watch-title"></h2>
+    <span class="spacer"></span>
+    <button class="round" id="w-grid" aria-label="Rutenett">▦</button>
+    <span id="watch-count" class="count-pill"></span>
+  </header>
+  <div class="watch-stage" id="watch-stage">
+    <div class="watch-paper" id="watch-paper"><div id="watch-art"></div><div id="watch-grid" class="grid-overlay hidden"></div></div>
+  </div>
+  <div class="watch-controls">
+    <button class="pill grey big" id="w-prev">◀ Tilbake</button>
+    <div class="watch-words"><p id="watch-text"></p><p id="watch-tip"></p></div>
+    <button class="round" id="w-replay" aria-label="Se igjen">🔁</button>
+    <button class="pill big" id="w-next">Neste ▶</button>
+  </div>
+</section>
+
+<!-- LAG FRA ET BILDE -->
+<section id="photo" class="screen">
+  <header class="bar">
+    <button class="round back" id="photo-back" aria-label="Tilbake">⬅</button>
+    <h2>Lag tegning fra et bilde</h2>
+    <span class="spacer"></span>
+  </header>
+  <div class="photo-body">
+    <div id="photo-start" class="photo-start">
+      <label class="pill big pick">📷 Ta bilde eller velg fra album<input type="file" accept="image/*" class="photo-input"></label>
+      <p class="hint">Tips: bilder med én tydelig ting og rolig bakgrunn blir best. Et bilde av en tegning blir også fint.</p>
+    </div>
+    <div id="photo-work" class="photo-work hidden">
+      <div class="photo-previews">
+        <figure><div class="pv" id="pv-orig"></div><figcaption>Bildet ditt</figcaption></figure>
+        <figure><div class="pv" id="pv-lines"></div><figcaption id="pv-caption">Tegneguiden</figcaption></figure>
+      </div>
+      <div class="photo-controls">
+        <div class="seg" id="detail-seg">
+          <button data-detail="enkel">Enkel</button>
+          <button data-detail="middels" class="active">Middels</button>
+          <button data-detail="detaljert">Detaljert</button>
+        </div>
+        <input id="photo-name" type="text" maxlength="24" value="Mitt bilde" aria-label="Navn på bildet">
+        <label class="pill grey pick">Bytt bilde<input type="file" accept="image/*" class="photo-input"></label>
+        <button class="pill big" id="photo-save">Lagre ✓</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- DIALOG -->
 <div id="modal" class="modal hidden">
   <div class="modal-box">
@@ -112,6 +164,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <script src="pages.js"></script>
+<script src="photo.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

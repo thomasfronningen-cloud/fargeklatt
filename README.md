@@ -18,6 +18,9 @@ Tegningene lagres på iPaden, inne i hjemskjerm-appen. Ikke slett appen fra hjem
 - **Tegn fritt**: blyant, pensel, regnbue, spray, malingsspann og viskelær.
 - **Fargelegg**: trykk med malingsspannet for å fylle et felt.
 - **Tegn steg for steg**: blå hjelpestreker viser hva som skal tegnes i hvert steg.
+- **Tegn på papir**: se en animasjon av hvert steg på iPaden og tegn det selv på papir. Med tips i hvert steg og rutenett (▦) som hjelp til proporsjoner.
+- **Lag fra et bilde**: ta eller velg et foto, så blir det en tegneguide i steg (store former først, detaljer til slutt). Velg Enkel, Middels eller Detaljert. Bildet kan brukes i alle modusene.
+- **Lette og litt vanskeligere bilder**: 8 lette og 5 vanskeligere (ugle, slott, skilpadde, rakett, enhjørning).
 - **Mine tegninger**: lagres automatisk og kan åpnes igjen.
 
 ## Endre eller legge til bilder

@@ -1,6 +1,6 @@
 // Fargeklatt offline-støtte. Øk VERSION når filene endres.
-const VERSION = 'fargeklatt-v2';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'pages.js', 'manifest.json',
+const VERSION = 'fargeklatt-v3';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'pages.js', 'photo.js', 'manifest.json',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
