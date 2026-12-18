@@ -20,12 +20,13 @@ Tegningene lagres på iPaden, inne i hjemskjerm-appen. Ikke slett appen fra hjem
 - **Tegn steg for steg**: blå hjelpestreker viser hva som skal tegnes i hvert steg.
 - **Tegn på papir**: se en animasjon av hvert steg på iPaden og tegn det selv på papir. Med tips i hvert steg og rutenett (▦) som hjelp til proporsjoner.
 - **Lag fra et bilde**: ta eller velg et foto, så blir det en tegneguide i steg (store former først, detaljer til slutt). Velg Enkel, Middels eller Detaljert. Bildet kan brukes i alle modusene.
-- **Lette og litt vanskeligere bilder**: 8 lette og 5 vanskeligere (ugle, slott, skilpadde, rakett, enhjørning).
+- **8 motiver i tre nivåer**: katt, fisk, hus, blomst, sommerfugl, ugle, rakett og enhjørning, hver for 3–5 år, 6–9 år og 10–16 år. Alderen velges øverst i bildevelgeren.
+- **Tilpass bildet** før start: speilvend, størrelse, bakgrunn (hage, natt, sjø, snø) og pynt (krone, hatt, sløyfe, blomst).
 - **Mine tegninger**: lagres automatisk og kan åpnes igjen.
 
 ## Endre eller legge til bilder
 
-Alle bildene ligger i `pages.js`. Hvert bilde består av steg, og hvert steg har en tekst og noen streker.
+Alle bildene ligger i `pages.js`. Hvert bilde består av steg, og hvert steg har en tekst og noen streker. Tabellen `META` nederst sier hvilket tema og nivå hvert bilde hører til.
 Fargeleggingsarket er alle stegene samlet.
 
 Når du endrer filer, øk tallet i `VERSION` øverst i `sw.js`, så henter iPaden den nye versjonen.

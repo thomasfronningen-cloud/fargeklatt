@@ -37,8 +37,29 @@
     <button class="round back" data-back aria-label="Tilbake">⬅</button>
     <h2 id="picker-title">Velg et bilde</h2>
     <span class="spacer"></span>
+    <div class="seg" id="level-tabs"></div>
   </header>
   <div id="picker-grid" class="thumb-grid"></div>
+</section>
+
+<!-- TILPASS BILDET -->
+<section id="customize" class="screen">
+  <header class="bar">
+    <button class="round back" id="cu-back" aria-label="Tilbake">⬅</button>
+    <h2 id="cu-title">Tilpass bildet</h2>
+    <span class="spacer"></span>
+    <span id="cu-steps" class="count-pill"></span>
+  </header>
+  <div class="cu-main">
+    <div class="cu-preview" id="cu-preview"></div>
+    <div class="cu-options">
+      <div class="cu-row"><span class="cu-label">Snu bildet</span><button class="pill grey toggle" id="cu-flip">↔️ Speilvend</button></div>
+      <div class="cu-row"><span class="cu-label">Størrelse</span><div class="seg wrap" id="cu-size"></div></div>
+      <div class="cu-row" id="cu-bg-row"><span class="cu-label">Bakgrunn</span><div class="seg wrap" id="cu-bg"></div></div>
+      <div class="cu-row" id="cu-pynt-row"><span class="cu-label">Pynt</span><div class="seg wrap" id="cu-pynt"></div></div>
+      <button class="pill big" id="cu-start">Start ▶</button>
+    </div>
+  </div>
 </section>
 
 <!-- GALLERI -->
@@ -137,9 +158,9 @@
       </div>
       <div class="photo-controls">
         <div class="seg" id="detail-seg">
-          <button data-detail="enkel">Enkel</button>
-          <button data-detail="middels" class="active">Middels</button>
-          <button data-detail="detaljert">Detaljert</button>
+          <button data-detail="enkel">3–5 år</button>
+          <button data-detail="middels" class="active">6–9 år</button>
+          <button data-detail="detaljert">10–16 år</button>
         </div>
         <input id="photo-name" type="text" maxlength="24" value="Mitt bilde" aria-label="Navn på bildet">
         <label class="pill grey pick">Bytt bilde<input type="file" accept="image/*" class="photo-input"></label>

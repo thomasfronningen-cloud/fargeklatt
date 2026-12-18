@@ -274,3 +274,22 @@ button:active { transform: translateY(2px) scale(0.97); }
 .seg button.active { background: #ffe066; }
 #photo-name { font: inherit; font-size: 18px; font-weight: 700; border: 0; border-radius: 999px; padding: 13px 18px; box-shadow: var(--shadow); width: 200px; color: var(--ink); -webkit-user-select: text; user-select: text; }
 @media (orientation: portrait) { .photo-previews { grid-template-columns: 1fr; } }
+
+/* ---------- Tilpass bildet ---------- */
+#level-tabs button { padding: 10px 16px; }
+.cu-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; padding-top: 8px; }
+.cu-preview { aspect-ratio: 4 / 3; width: 100%; align-self: center; max-height: 100%; background: white; border-radius: 20px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0; }
+.cu-preview svg { width: 100%; height: 100%; max-height: 100%; }
+.cu-options { display: flex; flex-direction: column; gap: 16px; justify-content: center; overflow: auto; }
+.cu-row { display: flex; flex-direction: column; gap: 8px; }
+.cu-label { font-weight: 800; font-size: 20px; }
+.seg.wrap { flex-wrap: wrap; border-radius: 24px; }
+.seg.wrap button { padding: 10px 14px; font-size: 17px; }
+.pill.toggle { align-self: flex-start; }
+.pill.toggle.on { background: #ffe066; }
+#cu-start { align-self: stretch; margin-top: 6px; }
+@media (orientation: portrait) {
+  .cu-main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .cu-preview { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 900px) { #picker .bar h2 { font-size: 22px; } }

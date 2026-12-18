@@ -139,11 +139,9 @@
       ],
     },
 
-    // ---------- Litt vanskeligere ----------
     {
       id: 'ugle',
       name: 'Ugle',
-      level: 2,
       steps: [
         { text: 'Tegn en stor, rund kropp som et egg.', paths: ['M400,110 C540,110 580,260 570,380 C560,500 480,550 400,550 C320,550 240,500 230,380 C220,260 260,110 400,110 Z'] },
         { text: 'Tegn to spisse fjærtuster på toppen.', paths: ['M305,150 L272,75 L350,122', 'M495,150 L528,75 L450,122'] },
@@ -160,7 +158,6 @@
     {
       id: 'slott',
       name: 'Slott',
-      level: 2,
       steps: [
         { text: 'Tegn en stor firkant midt på. Det er slottsmuren.', paths: [rect(240, 260, 320, 280)] },
         { text: 'Tegn et høyt tårn på hver side.', paths: [rect(130, 180, 110, 360), rect(560, 180, 110, 360)] },
@@ -176,7 +173,6 @@
     {
       id: 'skilpadde',
       name: 'Skilpadde',
-      level: 2,
       steps: [
         { text: 'Tegn et stort, rundt skall som en halv ball.', paths: ['M200,380 Q205,175 400,170 Q595,175 600,380 Z'] },
         { text: 'Tegn kanten under skallet.', paths: ['M200,380 L600,380 Q622,382 618,400 Q614,412 594,412 L206,412 Q186,412 182,400 Q178,382 200,380 Z'] },
@@ -192,7 +188,6 @@
     {
       id: 'rakett',
       name: 'Rakett',
-      level: 2,
       steps: [
         { text: 'Tegn kroppen til raketten, spiss på toppen.', paths: ['M400,80 Q480,160 480,300 L480,430 L320,430 L320,300 Q320,160 400,80 Z'] },
         { text: 'Tegn et rundt vindu.', paths: [circle(400, 235, 45), circle(400, 235, 30)] },
@@ -207,7 +202,6 @@
     {
       id: 'enhjorning',
       name: 'Enhjørning',
-      level: 2,
       steps: [
         { text: 'Tegn hodet og halsen fra siden.', paths: ['M300,540 L330,330 Q340,222 420,192 Q470,176 520,215 L610,300 Q642,330 616,360 Q592,380 560,366 L472,332 Q452,430 472,540 Z'] },
         { text: 'Tegn et spisst øre.', paths: ['M430,195 L440,128 L478,184'] },
@@ -221,5 +215,269 @@
     },
   ];
 
-  window.FK_PAGES = PAGES;
+
+  // ---------- Nye bilder: enkle (3–5 år) og avanserte (10–16 år) ----------
+  const NEW = [
+    {
+      id: 'katt-1', name: 'Katt',
+      steps: [
+        { text: 'Tegn en stor sirkel.', paths: [circle(400, 310, 150)] },
+        { text: 'Tegn to ører.', paths: ['M287,212 L282,92 L368,165', 'M513,212 L518,92 L432,165'] },
+        { text: 'Tegn to øyne.', paths: [dot(345, 290, 18), dot(455, 290, 18)] },
+        { text: 'Tegn nese og munn.', paths: ['M383,335 L417,335 L400,352 Z', 'M400,352 Q382,385 358,368', 'M400,352 Q418,385 442,368'] },
+        { text: 'Tegn værhår.', paths: ['M330,345 L220,330 M330,360 L220,372', 'M470,345 L580,330 M470,360 L580,372'] },
+      ],
+    },
+    {
+      id: 'katt-3', name: 'Katt',
+      steps: [
+        { text: 'Tegn formen på hodet. Det er litt bredere nederst, som et eple.', paths: ['M330,150 Q298,200 308,252 Q316,302 360,326 Q400,342 440,326 Q484,302 492,252 Q502,200 470,150 Q400,124 330,150 Z'] },
+        { text: 'Tegn ørene, og en liten trekant inni hvert øre.', paths: ['M333,151 L318,68 L382,136', 'M467,151 L482,68 L418,136', 'M337,133 L329,92 L364,127', 'M463,133 L471,92 L436,127'] },
+        { text: 'Tegn mandelformede øyne med smale pupiller.', paths: ['M343,226 Q367,204 391,226 Q367,248 343,226 Z', 'M409,226 Q433,204 457,226 Q433,248 409,226 Z', { d: ellipse(367, 226, 14, 4, 90), fill: true }, { d: ellipse(433, 226, 14, 4, 90), fill: true }] },
+        { text: 'Tegn nesen og munnen.', paths: ['M389,262 L411,262 L400,275 Z', 'M400,275 L400,286 M400,286 Q388,298 375,290 M400,286 Q412,298 425,290'] },
+        { text: 'Tegn værhår og striper i pannen.', paths: ['M360,272 L282,256 M360,282 L282,288 M440,272 L518,256 M440,282 L518,288', 'M385,152 L390,176 M400,146 L400,173 M415,152 L410,176'] },
+        { text: 'Tegn kroppen. Den er smal ved halsen og bred nederst.', paths: ['M357,321 Q292,380 286,460 Q282,530 320,550 L480,550 Q518,530 514,460 Q508,380 443,321'] },
+        { text: 'Tegn forbeina og den lodne brystpelsen.', paths: ['M372,420 L366,546', 'M428,420 L434,546', 'M372,345 L382,365 L392,348 L400,368 L408,348 L418,365 L428,345'] },
+        { text: 'Tegn potene med tær.', paths: [ellipse(345, 550, 32, 13), ellipse(455, 550, 32, 13), 'M335,541 L335,556 M350,541 L350,557', 'M450,541 L450,557 M465,541 L465,556'] },
+        { text: 'Tegn striper på kroppen.', paths: ['M292,430 Q312,434 322,450 M289,470 Q309,474 319,490', 'M508,430 Q488,434 478,450 M511,470 Q491,474 481,490'] },
+        { text: 'Tegn en tykk hale som krøller seg rundt.', paths: ['M514,520 Q600,530 620,470 Q640,410 600,380 Q585,372 590,392 Q620,420 600,470 Q585,505 511,498'] },
+        { text: 'Tegn en pute hun sitter på.', paths: ['M200,550 L600,550 L622,586 L178,586 Z'] },
+      ],
+    },
+    {
+      id: 'fisk-1', name: 'Fisk',
+      steps: [
+        { text: 'Tegn en stor oval.', paths: [ellipse(370, 300, 200, 130)] },
+        { text: 'Tegn en hale.', paths: ['M562,300 L690,195 L690,405 Z'] },
+        { text: 'Tegn et øye.', paths: [circle(260, 270, 26), dot(264, 273, 11)] },
+        { text: 'Tegn en munn.', paths: ['M182,322 Q204,338 226,324'] },
+      ],
+    },
+    {
+      id: 'fisk-3', name: 'Tropisk fisk',
+      steps: [
+        { text: 'Tegn kroppen. Den er spiss foran og bred på midten.', paths: ['M150,300 Q250,150 450,170 Q560,180 600,300 Q560,420 450,430 Q250,450 150,300 Z'] },
+        { text: 'Tegn halen.', paths: ['M597,300 L700,190 Q680,300 700,410 Z'] },
+        { text: 'Tegn finnen på ryggen og finnen under.', paths: ['M300,186 Q360,90 470,172', 'M330,438 Q385,505 440,431'] },
+        { text: 'Tegn striper i finnene.', paths: ['M335,175 L352,128 M372,170 L392,115 M412,168 L432,122', 'M360,442 L372,478 M392,440 L402,470'] },
+        { text: 'Tegn gjellelokket, en buet linje bak hodet.', paths: ['M250,212 Q292,300 250,388'] },
+        { text: 'Tegn øyet og munnen.', paths: [circle(205, 275, 22), dot(208, 278, 9), 'M153,302 L176,312'] },
+        { text: 'Tegn sidefinnen.', paths: ['M318,318 Q372,292 396,348 Q352,362 318,318 Z'] },
+        { text: 'Tegn skjell, som små buer i rader.', paths: ['M300,232 Q318,252 336,232 Q354,252 372,232 Q390,252 408,232 Q426,252 444,232 Q462,252 480,232 Q498,252 516,232', 'M420,290 Q438,310 456,290 Q474,310 492,290 Q510,310 528,290 Q546,310 564,290', 'M420,350 Q438,370 456,350 Q474,370 492,350 Q510,370 528,350', 'M300,385 Q318,405 336,385 Q354,405 372,385 Q390,405 408,385'] },
+        { text: 'Tegn tang og korall på bunnen.', paths: ['M60,590 Q80,520 55,470 Q35,420 70,380 M90,590 Q110,540 95,500', 'M640,590 L640,540 L610,500 M640,540 L680,495 M660,518 L690,520 M625,520 L600,525'] },
+        { text: 'Tegn bobler og bunnen.', paths: [circle(130, 150, 18), circle(95, 95, 12), circle(140, 50, 8), circle(720, 120, 14), circle(745, 75, 9), 'M0,590 L800,590'] },
+      ],
+    },
+    {
+      id: 'hus-1', name: 'Hus',
+      steps: [
+        { text: 'Tegn en stor firkant.', paths: [rect(250, 290, 300, 240)] },
+        { text: 'Tegn et tak som en trekant.', paths: ['M220,295 L400,135 L580,295 Z'] },
+        { text: 'Tegn en dør.', paths: [rect(370, 425, 60, 105)] },
+        { text: 'Tegn et vindu.', paths: [rect(285, 335, 60, 60), rect(455, 335, 60, 60)] },
+      ],
+    },
+    {
+      id: 'blomst-1', name: 'Blomst',
+      steps: [
+        { text: 'Tegn en sirkel i midten.', paths: [circle(400, 210, 50)] },
+        { text: 'Tegn runde blader rundt.', paths: [0, 1, 2, 3, 4].map((i) => {
+          const a = ((i * 72 - 90) * Math.PI) / 180;
+          return circle(400 + Math.cos(a) * 95, 210 + Math.sin(a) * 95, 45);
+        }) },
+        { text: 'Tegn en stilk.', paths: ['M394,259 L394,540', 'M406,259 L406,540'] },
+        { text: 'Tegn et blad på stilken.', paths: ['M406,440 Q470,390 520,420 Q470,470 406,455'] },
+      ],
+    },
+    {
+      id: 'blomst-3', name: 'Blomster i vase',
+      steps: [
+        { text: 'Tegn vasen. Den er smal oppe og rund nederst.', paths: ['M335,380 L325,425 Q280,490 322,560 L478,560 Q520,490 475,425 L465,380 Z'] },
+        { text: 'Tegn kanten øverst på vasen.', paths: [rect(322, 362, 156, 18)] },
+        { text: 'Tegn tre stilker som går ut til hver side.', paths: ['M380,362 Q360,290 305,212', 'M400,362 L400,189', 'M420,362 Q450,300 505,262'] },
+        { text: 'Tegn en tulipan til venstre.', paths: ['M272,205 Q262,158 284,132 L300,152 L316,130 Q338,158 330,205 Q302,222 272,205 Z'] },
+        { text: 'Tegn en prestekrage i midten: en liten sirkel og mange blader.', paths: [circle(400, 115, 22)].concat(petals(400, 115, 22, 26, 11, 9)) },
+        { text: 'Tegn en solsikke til høyre.', paths: [circle(530, 210, 30)].concat(petals(530, 210, 30, 22, 9, 14)) },
+        { text: 'Tegn blader på stilkene.', paths: ['M378,330 Q330,320 318,282 Q360,288 382,318', 'M424,345 Q470,345 488,310 Q448,308 422,330'] },
+        { text: 'Tegn mønster på vasen.', paths: ['M305,470 Q400,500 495,470', circle(360, 515, 12), circle(400, 520, 12), circle(440, 515, 12)] },
+        { text: 'Tegn bordet.', paths: ['M120,560 L680,560', 'M120,560 L100,600 M680,560 L700,600'] },
+      ],
+    },
+    {
+      id: 'sommerfugl-1', name: 'Sommerfugl',
+      steps: [
+        { text: 'Tegn en lang kropp.', paths: [ellipse(400, 300, 130, 22, 90)] },
+        { text: 'Tegn to store vinger øverst.', paths: [circle(290, 225, 85), circle(510, 225, 85)] },
+        { text: 'Tegn to små vinger nederst.', paths: [circle(318, 375, 58), circle(482, 375, 58)] },
+        { text: 'Tegn følehorn.', paths: ['M392,172 Q370,120 340,105', 'M408,172 Q430,120 460,105', dot(340, 105, 9), dot(460, 105, 9)] },
+      ],
+    },
+    {
+      id: 'sommerfugl-3', name: 'Sommerfugl',
+      steps: [
+        { text: 'Tegn kroppen: hode, bryst og en lang bakkropp.', paths: [circle(400, 168, 20), ellipse(400, 225, 36, 20, 90), ellipse(400, 345, 85, 14, 90)] },
+        { text: 'Tegn følehornene med små kuler.', paths: ['M393,150 Q372,100 344,84', 'M407,150 Q428,100 456,84', dot(344, 84, 8), dot(456, 84, 8)] },
+        { text: 'Tegn de to store vingene øverst.', paths: ['M382,215 C300,95 120,105 150,240 C165,295 300,300 385,262', 'M418,215 C500,95 680,105 650,240 C635,295 500,300 415,262'] },
+        { text: 'Tegn de to små vingene nederst.', paths: ['M386,285 C300,290 200,360 238,440 C280,500 372,435 389,355', 'M414,285 C500,290 600,360 562,440 C520,500 428,435 411,355'] },
+        { text: 'Tegn årene i de store vingene.', paths: ['M383,230 L225,150', 'M384,240 L165,215', 'M385,250 L240,282', 'M417,230 L575,150', 'M416,240 L635,215', 'M415,250 L560,282'] },
+        { text: 'Tegn årene i de små vingene.', paths: ['M387,305 L262,380', 'M388,330 L300,455', 'M413,305 L538,380', 'M412,330 L500,455'] },
+        { text: 'Tegn prikker langs kanten av vingene.', paths: [circle(175, 165, 8), circle(150, 205, 8), circle(160, 255, 8), circle(625, 165, 8), circle(650, 205, 8), circle(640, 255, 8), circle(240, 430, 7), circle(275, 465, 7), circle(560, 430, 7), circle(525, 465, 7)] },
+        { text: 'Tegn ringer på bakkroppen.', paths: ['M388,300 L412,300 M386,330 L414,330 M387,360 L413,360 M390,390 L410,390'] },
+      ],
+    },
+    {
+      id: 'ugle-1', name: 'Ugle',
+      steps: [
+        { text: 'Tegn en stor oval kropp.', paths: [ellipse(400, 330, 160, 200)] },
+        { text: 'Tegn to ører.', paths: ['M300,192 L280,112 L350,152', 'M500,192 L520,112 L450,152'] },
+        { text: 'Tegn to store øyne.', paths: [circle(342, 270, 50), circle(458, 270, 50), dot(350, 275, 20), dot(450, 275, 20)] },
+        { text: 'Tegn et nebb.', paths: ['M380,322 L420,322 L400,358 Z'] },
+        { text: 'Tegn føtter.', paths: ['M350,528 L340,560 M365,530 L365,562 M380,528 L390,560', 'M420,528 L410,560 M435,530 L435,562 M450,528 L460,560'] },
+      ],
+    },
+    {
+      id: 'ugle-3', name: 'Ugle på gren',
+      steps: [
+        { text: 'Tegn kroppen som et stort egg.', paths: ['M400,110 C540,110 580,260 570,380 C560,500 480,550 400,550 C320,550 240,500 230,380 C220,260 260,110 400,110 Z'] },
+        { text: 'Tegn fjærtustene på toppen.', paths: ['M305,150 L272,75 L350,122', 'M495,150 L528,75 L450,122', 'M300,115 L285,88 M510,115 L515,88'] },
+        { text: 'Tegn ansiktet, en hjerteform rundt øynene.', paths: ['M400,350 Q318,360 276,290 Q250,218 300,170 Q358,150 400,180 Q442,150 500,170 Q550,218 524,290 Q482,360 400,350 Z'] },
+        { text: 'Tegn øynene med pupiller og et lite lys i hvert øye.', paths: [circle(345, 240, 48), circle(455, 240, 48), circle(350, 245, 24), circle(450, 245, 24), dot(354, 248, 13), dot(446, 248, 13)] },
+        { text: 'Tegn nebbet.', paths: ['M384,295 L416,295 L400,330 Z'] },
+        { text: 'Tegn fjær i ansiktet, små streker rundt øynene.', paths: ['M290,240 L278,240 M295,280 L284,290 M510,240 L522,240 M505,280 L516,290 M330,180 L326,168 M470,180 L474,168'] },
+        { text: 'Tegn magen og rader med fjær.', paths: [ellipse(400, 455, 100, 80), 'M330,430 Q347,450 364,430 Q381,450 398,430 Q415,450 432,430 Q449,450 466,430', 'M340,470 Q357,490 374,470 Q391,490 408,470 Q425,490 442,470 Q459,490 470,475', 'M360,505 Q377,522 394,505 Q411,522 428,505 Q440,515 450,505'] },
+        { text: 'Tegn vingene med fjær.', paths: ['M238,300 C180,360 190,470 262,495', 'M562,300 C620,360 610,470 538,495', 'M232,360 Q248,370 252,390 M236,410 Q252,420 256,440', 'M568,360 Q552,370 548,390 M564,410 Q548,420 544,440'] },
+        { text: 'Tegn greina.', paths: ['M40,560 L760,560 L760,585 L40,585 Z', 'M640,560 Q680,520 720,525'] },
+        { text: 'Tegn klørne og et blad.', paths: ['M350,545 L340,568 M365,548 L365,570 M380,546 L390,568', 'M420,546 L410,568 M435,548 L435,570 M450,545 L460,568', 'M720,525 Q745,490 780,500 Q765,540 720,525 Z'] },
+        { text: 'Tegn månen.', paths: ['M120,60 A60,60 0 1 0 170,150 A48,48 0 1 1 120,60 Z'] },
+      ],
+    },
+    {
+      id: 'rakett-1', name: 'Rakett',
+      steps: [
+        { text: 'Tegn raketten.', paths: ['M400,100 Q470,180 470,300 L470,450 L330,450 L330,300 Q330,180 400,100 Z'] },
+        { text: 'Tegn et vindu.', paths: [circle(400, 260, 40)] },
+        { text: 'Tegn vinger.', paths: ['M330,355 L262,455 L330,450', 'M470,355 L538,455 L470,450'] },
+        { text: 'Tegn flammer.', paths: ['M350,450 Q368,530 400,482 Q432,530 450,450'] },
+      ],
+    },
+    {
+      id: 'rakett-3', name: 'Romferd',
+      steps: [
+        { text: 'Tegn rakettkroppen, høy og spiss.', paths: ['M480,40 Q560,140 560,300 L560,440 L400,440 L400,300 Q400,140 480,40 Z'] },
+        { text: 'Tegn en linje under spissen.', paths: ['M415,170 Q480,192 545,170'] },
+        { text: 'Tegn et stort og et lite vindu.', paths: [circle(480, 235, 32), circle(480, 235, 20), circle(480, 322, 17)] },
+        { text: 'Tegn plater og nagler nederst.', paths: ['M400,380 L560,380', 'M440,380 L440,440 M520,380 L520,440', dot(412, 392, 3), dot(428, 392, 3), dot(532, 392, 3), dot(548, 392, 3)] },
+        { text: 'Tegn vingene.', paths: ['M400,330 L330,440 L330,500 L400,440', 'M560,330 L630,440 L630,500 L560,440'] },
+        { text: 'Tegn motoren.', paths: ['M420,440 L405,480 L555,480 L540,440'] },
+        { text: 'Tegn flammene.', paths: ['M415,480 Q420,560 445,530 Q460,590 480,535 Q500,590 515,530 Q540,560 545,480'] },
+        { text: 'Tegn en planet med ring.', paths: [circle(150, 150, 60), ellipse(150, 150, 105, 24, -15), 'M110,120 Q150,135 192,128'] },
+        { text: 'Tegn en asteroide med krater.', paths: ['M120,420 Q150,388 192,404 Q218,440 186,472 Q140,482 120,452 Z', circle(150, 430, 10), circle(178, 452, 7)] },
+        { text: 'Tegn stjerner og et stjerneskudd.', paths: ['M700,100 L708,120 L730,122 L713,136 L719,158 L700,146 L681,158 L687,136 L670,122 L692,120 Z', 'M300,70 L304,80 L315,81 L307,88 L309,99 L300,93 L291,99 L293,88 L285,81 L296,80 Z', 'M690,300 L760,260 M700,318 L770,278', dot(250, 300, 5), dot(330, 520, 5), dot(720, 470, 5), dot(60, 300, 5)] },
+      ],
+    },
+    {
+      id: 'enhjorning-1', name: 'Enhjørning',
+      steps: [
+        { text: 'Tegn hodet.', paths: ['M262,330 Q258,192 380,180 Q470,180 510,262 L580,350 Q602,400 550,420 L420,430 Q268,440 262,330 Z'] },
+        { text: 'Tegn et horn.', paths: ['M403,181 L432,70 L452,199 Z'] },
+        { text: 'Tegn et øre.', paths: ['M345,187 L332,118 L388,181'] },
+        { text: 'Tegn øye, nese og et smil.', paths: [dot(425, 290, 11), dot(560, 380, 7), 'M548,404 Q522,416 498,404'] },
+        { text: 'Tegn manen.', paths: ['M345,187 Q275,190 262,262 Q230,290 262,330'] },
+      ],
+    },
+    {
+      id: 'enhjorning-3', name: 'Enhjørning',
+      steps: [
+        { text: 'Tegn hodet og halsen fra siden.', paths: ['M300,560 L330,330 Q340,222 420,192 Q470,176 520,215 L610,300 Q642,330 616,360 Q592,380 560,366 L472,332 Q452,430 482,560 Z'] },
+        { text: 'Tegn kjeven, en bue under øyet.', paths: ['M472,332 Q500,300 540,330'] },
+        { text: 'Tegn øret med en linje inni.', paths: ['M430,195 L440,128 L478,184', 'M440,180 L443,145'] },
+        { text: 'Tegn hornet med spiral.', paths: ['M478,184 L540,72 L512,204 Z', 'M486,170 L522,176 M496,148 L528,154 M506,126 L533,132 M516,104 L537,108'] },
+        { text: 'Tegn et stort øye med lys og vipper.', paths: [ellipse(492, 254, 16, 12, 10), dot(494, 256, 8), 'M478,244 L470,233 M490,240 L488,228 M503,241 L507,229'] },
+        { text: 'Tegn nesebor og munn.', paths: ['M588,326 Q598,322 596,334', 'M603,352 Q588,364 574,354'] },
+        { text: 'Tegn manen med lange bølger.', paths: ['M422,193 Q355,168 352,232 Q300,240 320,302 Q268,322 300,372 Q252,402 290,442 Q246,486 280,520 Q262,545 300,560'] },
+        { text: 'Tegn hårstrå inni manen.', paths: ['M395,200 Q365,215 370,250', 'M350,250 Q325,270 336,300', 'M322,318 Q300,340 314,368', 'M305,390 Q285,410 300,438', 'M292,460 Q275,485 292,512'] },
+        { text: 'Tegn en blomsterkrans i manen.', paths: [circle(392, 200, 13)].concat(petals(392, 200, 13, 12, 9, 5), [circle(345, 238, 12)], petals(345, 238, 12, 11, 8, 5)) },
+        { text: 'Tegn stjerner og hjerter rundt.', paths: ['M660,110 L668,130 L690,132 L673,146 L679,168 L660,156 L641,168 L647,146 L630,132 L652,130 Z', 'M150,150 C150,120 190,120 190,150 C190,120 230,120 230,150 C230,180 190,200 190,215 C190,200 150,180 150,150 Z', 'M640,460 C640,438 670,438 670,460 C670,438 700,438 700,460 C700,482 670,496 670,508 C670,496 640,482 640,460 Z', 'M120,400 L125,412 L138,413 L128,422 L131,435 L120,428 L109,435 L112,422 L102,413 L115,412 Z'] },
+      ],
+    },
+  ];
+
+  // Tema, nivå (1 = 3–5 år, 2 = 6–9 år, 3 = 10–16 år), hvor pynt kan sitte, og om bildet har egen bakgrunn
+  const META = {
+    'katt-1': { theme: 'katt', level: 1, anchor: { x: 400, y: 162, s: 1.1 } },
+    katt: { theme: 'katt', level: 2, anchor: { x: 400, y: 132, s: 0.8 } },
+    'katt-3': { theme: 'katt', level: 3, anchor: { x: 400, y: 137, s: 0.75 }, scene: true },
+    'fisk-1': { theme: 'fisk', level: 1 },
+    fisk: { theme: 'fisk', level: 2, scene: true },
+    'fisk-3': { theme: 'fisk', level: 3, scene: true },
+    'hus-1': { theme: 'hus', level: 1 },
+    hus: { theme: 'hus', level: 2, scene: true },
+    slott: { theme: 'hus', level: 3, scene: true },
+    'blomst-1': { theme: 'blomst', level: 1 },
+    blomst: { theme: 'blomst', level: 2, scene: true },
+    'blomst-3': { theme: 'blomst', level: 3, scene: true },
+    'sommerfugl-1': { theme: 'sommerfugl', level: 1, anchor: { x: 400, y: 172, s: 0.45 } },
+    sommerfugl: { theme: 'sommerfugl', level: 2, anchor: { x: 400, y: 156, s: 0.45 } },
+    'sommerfugl-3': { theme: 'sommerfugl', level: 3, anchor: { x: 400, y: 148, s: 0.4 } },
+    'ugle-1': { theme: 'ugle', level: 1, anchor: { x: 400, y: 132, s: 0.9 } },
+    ugle: { theme: 'ugle', level: 2, anchor: { x: 400, y: 112, s: 0.8 }, scene: true },
+    'ugle-3': { theme: 'ugle', level: 3, anchor: { x: 400, y: 112, s: 0.8 }, scene: true },
+    'rakett-1': { theme: 'rakett', level: 1 },
+    rakett: { theme: 'rakett', level: 2, scene: true },
+    'rakett-3': { theme: 'rakett', level: 3, scene: true },
+    'enhjorning-1': { theme: 'enhjorning', level: 1 },
+    enhjorning: { theme: 'enhjorning', level: 2, scene: true },
+    'enhjorning-3': { theme: 'enhjorning', level: 3, scene: true },
+  };
+  const ALL = PAGES.concat(NEW);
+  ALL.forEach((p) => Object.assign(p, META[p.id] || { theme: null }));
+
+  const THEMES = [
+    ['katt', 'Katt'], ['fisk', 'Fisk'], ['hus', 'Hus'], ['blomst', 'Blomst'],
+    ['sommerfugl', 'Sommerfugl'], ['ugle', 'Ugle'], ['rakett', 'Rakett'], ['enhjorning', 'Enhjørning'],
+  ];
+
+  // ---------- Pynt (står med bunnen midt på ankerpunktet) ----------
+  const PYNT = {
+    krone: { name: 'Krone', emoji: '👑', text: 'Tegn en krone på toppen!', paths: ['M-60,0 L-60,-62 L-30,-30 L0,-78 L30,-30 L60,-62 L60,0 Z', circle(0, -18, 8)] },
+    hatt: { name: 'Hatt', emoji: '🎩', text: 'Tegn en flott hatt!', paths: ['M-78,0 L78,0 L78,-14 L-78,-14 Z', 'M-48,-14 L-48,-98 L48,-98 L48,-14', 'M-48,-34 L48,-34'] },
+    sloyfe: { name: 'Sløyfe', emoji: '🎀', text: 'Tegn en sløyfe!', paths: ['M-12,-24 L-62,-56 L-62,8 Z', 'M12,-24 L62,-56 L62,8 Z', circle(0, -24, 13)] },
+    blomst: { name: 'Blomst', emoji: '🌸', text: 'Tegn en blomst på toppen!', paths: [circle(0, -40, 13)].concat(petals(0, -40, 13, 15, 11, 6)) },
+  };
+
+  // ---------- Bakgrunner (legges til som ekstra steg) ----------
+  const cloud = (x, y) => `M${x - 75},${y + 25} Q${x - 85},${y - 10} ${x - 45},${y - 15} Q${x - 30},${y - 45} ${x + 5},${y - 30} Q${x + 35},${y - 50} ${x + 55},${y - 15} Q${x + 90},${y - 10} ${x + 80},${y + 25} Z`;
+  const star = (x, y, r) => {
+    let d = '';
+    for (let i = 0; i < 10; i++) {
+      const a = (Math.PI / 5) * i - Math.PI / 2, rr = i % 2 ? r * 0.45 : r;
+      d += (i ? 'L' : 'M') + r2(x + Math.cos(a) * rr) + ',' + r2(y + Math.sin(a) * rr) + ' ';
+    }
+    return d + 'Z';
+  };
+  function r2(n) { return Math.round(n * 10) / 10; }
+  const BG = {
+    hage: { name: 'Hage', emoji: '🌳', steps: [
+      { text: 'Tegn gress nederst.', paths: ['M0,586 L800,586', 'M40,586 L50,560 L60,586 L70,562 L80,586', 'M700,586 L710,560 L720,586 L730,562 L740,586'] },
+      { text: 'Tegn en sol i hjørnet.', paths: [circle(70, 70, 36), sunRays(70, 70, 48, 68, 10)] },
+      { text: 'Tegn en sky.', paths: [cloud(700, 70)] },
+    ] },
+    natt: { name: 'Natt', emoji: '🌙', steps: [
+      { text: 'Tegn en måne.', paths: ['M690,30 A50,50 0 1 0 735,110 A40,40 0 1 1 690,30 Z'] },
+      { text: 'Tegn stjerner på himmelen.', paths: [star(70, 70, 22), star(150, 40, 12), star(60, 180, 12), star(740, 220, 14), star(590, 50, 10)] },
+    ] },
+    sjo: { name: 'Sjø', emoji: '🌊', steps: [
+      { text: 'Tegn bølger nederst.', paths: ['M0,575 Q50,555 100,575 T200,575 T300,575 T400,575 T500,575 T600,575 T700,575 T800,575'] },
+      { text: 'Tegn bobler.', paths: [circle(60, 90, 18), circle(95, 45, 11), circle(730, 110, 16), circle(755, 60, 10), circle(700, 40, 7)] },
+    ] },
+    sno: { name: 'Snø', emoji: '❄️', steps: [
+      { text: 'Tegn snø på bakken.', paths: ['M0,585 Q200,560 400,585 T800,585'] },
+      { text: 'Tegn snøfnugg.', paths: ['M50,60 L90,100 M90,60 L50,100 M70,52 L70,108', 'M710,50 L750,90 M750,50 L710,90 M730,42 L730,98', 'M680,200 L705,225 M705,200 L680,225 M692,195 L692,230', 'M100,230 L125,255 M125,230 L100,255 M112,225 L112,260'] },
+    ] },
+  };
+
+  window.FK_PAGES = ALL;
+  window.FK_THEMES = THEMES;
+  window.FK_PYNT = PYNT;
+  window.FK_BG = BG;
 })();

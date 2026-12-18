@@ -23,7 +23,7 @@
 
   // ---------- Hjelpere ----------
   const $ = (s) => document.querySelector(s);
-  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   function hexToRgb(hex) {
@@ -76,8 +76,11 @@
   function pathEl(p, cls, width) {
     const d = typeof p === 'string' ? p : p.d;
     const isFill = typeof p === 'object' && p.fill;
-    if (isFill) return `<path d="${d}" class="${cls} fill" fill="currentColor" stroke="none"/>`;
-    return `<path d="${d}" class="${cls}" fill="none" stroke-width="${width}"/>`;
+    const t = typeof p === 'object' && p.t ? ` transform="${p.t}"` : '';
+    // k holder strektykkelsen lik når bildet eller pynten skaleres
+    const w = typeof p === 'object' && p.k ? Math.round(width * p.k * 100) / 100 : width;
+    if (isFill) return `<path d="${d}" class="${cls} fill" fill="currentColor" stroke="none"${t}/>`;
+    return `<path d="${d}" class="${cls}" fill="none" stroke-width="${w}"${t}/>`;
   }
 
   function pageSvg(page, { upTo = Infinity, color = '#1f1a24', width = 6 } = {}) {
@@ -168,7 +171,49 @@
     } catch (e) { console.warn(e); CUSTOM = []; }
   }
   const customReady = loadCustom();
-  const findPage = (id) => PAGES.find((p) => p.id === id) || CUSTOM.find((p) => p.id === id) || null;
+  // ---------- Tilpassede varianter av et bilde ----------
+  // Id-en sier hva som er endret, f.eks. "katt~f.stor.hage.krone"
+  const SIZES_SCALE = { liten: 0.8, vanlig: 1, stor: 1.12 };
+  const VARIANTS = {};
+  function variantId(base, o) {
+    if (!o.flip && o.size === 'vanlig' && o.bg === 'ingen' && o.pynt === 'ingen') return base.id;
+    return `${base.id}~${o.flip ? 'f' : 'n'}.${o.size}.${o.bg}.${o.pynt}`;
+  }
+  function variantPage(base, o) {
+    const id = variantId(base, o);
+    if (id === base.id) return base;
+    if (VARIANTS[id]) return VARIANTS[id];
+    const s = SIZES_SCALE[o.size] || 1;
+    const g = `translate(400 300) scale(${o.flip ? -s : s} ${s}) translate(-400 -300)`;
+    const wrap = (p, extra = '', k = 1 / s) => {
+      const obj = typeof p === 'string' ? { d: p } : { ...p };
+      obj.t = (g + ' ' + extra).trim();
+      obj.k = k;
+      return obj;
+    };
+    const steps = base.steps.map((st) => ({ text: st.text, paths: st.paths.map((p) => wrap(p)) }));
+    const pynt = window.FK_PYNT[o.pynt];
+    if (pynt && base.anchor) {
+      const an = base.anchor;
+      steps.push({ text: pynt.text, paths: pynt.paths.map((p) => wrap(p, `translate(${an.x} ${an.y}) scale(${an.s})`, 1 / (s * an.s))) });
+    }
+    const bg = window.FK_BG[o.bg];
+    if (bg && !base.scene) bg.steps.forEach((st) => steps.push({ text: st.text, paths: st.paths.slice() }));
+    const v = { ...base, id, steps, baseId: base.id, opts: o };
+    VARIANTS[id] = v;
+    return v;
+  }
+  function findPage(id) {
+    if (!id) return null;
+    if (id.includes('~')) {
+      const [bid, rest] = id.split('~');
+      const base = findPage(bid);
+      if (!base) return null;
+      const [f, size, bg, pynt] = rest.split('.');
+      return variantPage(base, { flip: f === 'f', size, bg, pynt });
+    }
+    return PAGES.find((p) => p.id === id) || CUSTOM.find((p) => p.id === id) || null;
+  }
 
   // Strekbilder for egne bilder
   const INK = '#1f1a24', GREY = '#c9c2d4', BLUE = '#2463eb';
@@ -204,6 +249,10 @@
   $$('[data-back]').forEach((b) => b.addEventListener('click', () => show('home')));
 
   let pickerMode = 'color';
+  const LEVELS = [[1, '3–5 år'], [2, '6–9 år'], [3, '10–16 år']];
+  let pickLevel = 2;
+  try { pickLevel = +localStorage.getItem('fk-level') || 2; } catch (e) { /* */ }
+
   async function openPicker(mode) {
     pickerMode = mode;
     await customReady;
@@ -213,12 +262,23 @@
       paper: 'Hva vil du tegne på papiret?',
     };
     $('#picker-title').textContent = titles[mode];
+    const tabs = $('#level-tabs');
+    tabs.innerHTML = '';
+    LEVELS.forEach(([lv, label]) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.classList.toggle('active', lv === pickLevel);
+      b.addEventListener('click', () => {
+        pickLevel = lv;
+        try { localStorage.setItem('fk-level', lv); } catch (e) { /* */ }
+        openPicker(mode);
+      });
+      tabs.appendChild(b);
+    });
+
     const grid = $('#picker-grid');
+    const keepScroll = grid.scrollTop;
     grid.innerHTML = '';
-    const groups = [
-      ['Lett', PAGES.filter((p) => (p.level || 1) === 1)],
-      ['Litt vanskeligere ⭐', PAGES.filter((p) => (p.level || 1) > 1)],
-    ];
     const head = (t) => {
       const h = document.createElement('h3');
       h.className = 'section-title';
@@ -226,6 +286,20 @@
       grid.appendChild(h);
     };
     const open = (p) => (mode === 'paper' ? openWatch(p.id) : openDrawing({ mode, pageId: p.id }));
+    const badge = (p) => (mode !== 'color' ? `<span class="badge">${p.steps.length} steg</span>` : '');
+
+    // Motiver for valgt alder
+    head('Motiver');
+    window.FK_THEMES.forEach(([theme]) => {
+      const p = PAGES.find((x) => x.theme === theme && x.level === pickLevel);
+      if (!p) return;
+      const b = document.createElement('button');
+      b.className = 'thumb';
+      b.innerHTML = `<div class="img">${pageSvg(p, { width: 7 })}</div><div class="name"></div>` + badge(p);
+      b.querySelector('.name').textContent = p.name;
+      b.addEventListener('click', () => openCustomize(p, mode));
+      grid.appendChild(b);
+    });
 
     // Egne bilder fra foto
     head('Mine bilder 📷');
@@ -238,8 +312,7 @@
       const b = document.createElement('div');
       b.className = 'thumb';
       b.setAttribute('role', 'button');
-      b.innerHTML = `<div class="img">${pageThumbHtml(p)}</div><div class="name"></div><button class="del" aria-label="Slett">🗑️</button>` +
-        (mode !== 'color' ? `<span class="badge">${p.steps.length} steg</span>` : '');
+      b.innerHTML = `<div class="img">${pageThumbHtml(p)}</div><div class="name"></div><button class="del" aria-label="Slett">🗑️</button>` + badge(p);
       b.querySelector('.name').textContent = p.name;
       b.addEventListener('click', (e) => { if (!e.target.closest('.del')) open(p); });
       b.querySelector('.del').addEventListener('click', async () => {
@@ -251,25 +324,56 @@
       });
       grid.appendChild(b);
     });
-
-    groups.forEach(([title, pages]) => {
-      if (!pages.length) return;
-      const h = document.createElement('h3');
-      h.className = 'section-title';
-      h.textContent = title;
-      grid.appendChild(h);
-      pages.forEach((p) => {
-        const b = document.createElement('button');
-        b.className = 'thumb';
-        b.innerHTML = `<div class="img">${pageSvg(p, { width: 7 })}</div><div class="name">${p.name}</div>` +
-          (mode !== 'color' ? `<span class="badge">${p.steps.length} steg</span>` : '');
-        b.addEventListener('click', () => open(p));
-        grid.appendChild(b);
-      });
-    });
-    grid.scrollTop = 0;
     show('picker');
+    grid.scrollTop = current === 'picker' ? keepScroll : 0;
   }
+
+  // ---------- Tilpass bildet før start ----------
+  const CU = { base: null, mode: 'color', o: null };
+  function openCustomize(base, mode) {
+    CU.base = base; CU.mode = mode;
+    CU.o = { flip: false, size: 'vanlig', bg: 'ingen', pynt: 'ingen' };
+    $('#cu-title').textContent = 'Tilpass ' + base.name.toLowerCase();
+    const opts = (el, items, key) => {
+      el.innerHTML = '';
+      items.forEach(([val, label]) => {
+        const b = document.createElement('button');
+        b.textContent = label;
+        b.dataset.val = val;
+        b.classList.toggle('active', CU.o[key] === val);
+        b.addEventListener('click', () => {
+          CU.o[key] = val;
+          $$('button', el).forEach((x) => x.classList.toggle('active', x === b));
+          renderCustomize();
+        });
+        el.appendChild(b);
+      });
+    };
+    opts($('#cu-size'), [['liten', 'Liten'], ['vanlig', 'Vanlig'], ['stor', 'Stor']], 'size');
+    opts($('#cu-bg'), [['ingen', 'Ingen']].concat(Object.entries(window.FK_BG).map(([k, v]) => [k, v.emoji + ' ' + v.name])), 'bg');
+    opts($('#cu-pynt'), [['ingen', 'Ingen']].concat(Object.entries(window.FK_PYNT).map(([k, v]) => [k, v.emoji + ' ' + v.name])), 'pynt');
+    $('#cu-bg-row').classList.toggle('hidden', !!base.scene);
+    $('#cu-pynt-row').classList.toggle('hidden', !base.anchor);
+    $('#cu-flip').classList.remove('on');
+    renderCustomize();
+    show('customize');
+  }
+  function renderCustomize() {
+    const v = variantPage(CU.base, CU.o);
+    $('#cu-preview').innerHTML = pageSvg(v, { width: 7 });
+    $('#cu-steps').textContent = `${v.steps.length} steg`;
+  }
+  $('#cu-flip').addEventListener('click', () => {
+    CU.o.flip = !CU.o.flip;
+    $('#cu-flip').classList.toggle('on', CU.o.flip);
+    renderCustomize();
+  });
+  $('#cu-back').addEventListener('click', () => openPicker(CU.mode));
+  $('#cu-start').addEventListener('click', () => {
+    const v = variantPage(CU.base, CU.o);
+    if (CU.mode === 'paper') openWatch(v.id);
+    else openDrawing({ mode: CU.mode, pageId: v.id });
+  });
 
   // ---------- Lag tegning fra et bilde ----------
   const PH = { img: null, detail: 'middels', result: null, busy: false };
@@ -499,7 +603,9 @@
         else {
           it.el.style.strokeDashoffset = it.len * (1 - k);
           if (k > 0 && k < 1) {
-            const pt = it.el.getPointAtLength(it.len * k);
+            let pt = it.el.getPointAtLength(it.len * k);
+            const tl = it.el.transform && it.el.transform.baseVal.consolidate();
+            if (tl) pt = new DOMPoint(pt.x, pt.y).matrixTransform(tl.matrix);
             pen.setAttribute('cx', pt.x); pen.setAttribute('cy', pt.y);
           }
         }
@@ -1072,5 +1178,5 @@
   }
 
   // Til testing
-  window.FK = { S, openDrawing, floodFill, save, DB, openWatch, WATCH, PH, openPicker };
+  window.FK = { findPage, variantPage, openCustomize, S, openDrawing, floodFill, save, DB, openWatch, WATCH, PH, openPicker };
 })();

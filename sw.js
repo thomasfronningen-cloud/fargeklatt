@@ -1,5 +1,5 @@
 // Fargeklatt offline-støtte. Øk VERSION når filene endres.
-const VERSION = 'fargeklatt-v3';
+const VERSION = 'fargeklatt-v4';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'pages.js', 'photo.js', 'manifest.json',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
