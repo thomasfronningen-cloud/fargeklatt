@@ -233,11 +233,12 @@
   function photoPage(rec) {
     const labels = new Uint8Array(rec.labels);
     const steps = [];
+    const T = rec.lineArt ? window.FK_PHOTO.LINE_TEXT : window.FK_PHOTO.STEP_TEXT;
     for (let i = 0; i < rec.nsteps; i++) {
       const last = i === rec.nsteps - 1;
-      steps.push({ text: last && i > 0 ? window.FK_PHOTO.STEP_TEXT[3] : window.FK_PHOTO.STEP_TEXT[i] });
+      steps.push({ text: last && i > 0 ? T[3] : T[Math.min(i, 2)] });
     }
-    return { id: rec.id, name: rec.name, photo: true, labels, steps, thumb: rec.thumb, created: rec.created };
+    return { id: rec.id, name: rec.name, photo: true, lineArt: !!rec.lineArt, labels, steps, thumb: rec.thumb, created: rec.created };
   }
   async function loadCustom() {
     try {
@@ -294,7 +295,7 @@
   // Strekbilder for egne bilder
   const INK = '#1f1a24', GREY = '#c9c2d4', BLUE = '#2463eb';
   function photoLines(page, upTo, scale, thick) {
-    return window.FK_PHOTO.render(page.labels, (s) => (s <= upTo ? INK : null), thick, scale);
+    return window.FK_PHOTO.render(page.labels, (s) => (s <= upTo ? INK : null), page.lineArt ? 0 : thick, scale);
   }
   function photoGuide(page, step, scale) {
     return window.FK_PHOTO.render(page.labels, (s) => (s < step + 1 ? GREY : s === step + 1 ? BLUE : null), 2, scale);
@@ -498,7 +499,7 @@
     $('#photo-save').disabled = true;
     setTimeout(() => {
       PH.result = window.FK_PHOTO.process(PH.img, PH.detail);
-      const c = window.FK_PHOTO.render(PH.result.labels, () => INK, 1, 1);
+      const c = window.FK_PHOTO.render(PH.result.labels, () => INK, PH.result.lineArt ? 0 : 1, 1);
       const wrap = document.createElement('canvas');
       wrap.width = c.width; wrap.height = c.height;
       const wx = wrap.getContext('2d');
@@ -508,7 +509,7 @@
       $('#pv-lines').innerHTML = '';
       $('#pv-lines').appendChild(wrap);
       const n = PH.result.nsteps;
-      $('#pv-caption').textContent = n ? `Tegneguiden: ${n} steg` : 'Fant ingen tydelige linjer. Prøv et annet bilde.';
+      $('#pv-caption').textContent = n ? `Tegneguiden: ${n} steg${PH.result.lineArt ? ' (strektegning)' : ''}` : 'Fant ingen tydelige linjer. Prøv et annet bilde.';
       $('#photo-save').disabled = !n;
     }, 30);
   }
@@ -524,6 +525,7 @@
       labels: PH.result.labels.buffer.slice(0),
       nsteps: PH.result.nsteps,
       detail: PH.detail,
+      lineArt: !!PH.result.lineArt,
       thumb: await canvasToBlob(thumbC, 'image/jpeg', 0.85),
       created: Date.now(),
     };
@@ -865,9 +867,10 @@
     $('#lines').innerHTML = '';
     S.linesCanvas = null; S.barrier = null;
     if (S.mode === 'color' && S.page && S.page.photo) {
-      // Fargeleggingsark: bare de store formene og hovedlinjene
-      S.linesCanvas = photoLines(S.page, 2, 2, 1);
-      const shown = photoLines(S.page, 2, 2, 1);
+      // Fargelegging: strektegninger viser alle linjer, foto bare de to første stegene
+      const upTo = S.page.lineArt ? 99 : 2;
+      S.linesCanvas = photoLines(S.page, upTo, 2, 1);
+      const shown = photoLines(S.page, upTo, 2, 1);
       $('#lines').appendChild(shown);
       buildBarrierFromLines();
       if (!rec) setTool('fill');
